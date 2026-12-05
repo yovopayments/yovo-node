@@ -27,7 +27,7 @@ const session = await yovo.checkout.sessions.create(
   { idempotencyKey: "order-123" },
 );
 
-// Mount with @yovo/checkout-js using session.clientSecret + returnUrl
+// Mount with @yovopayments/checkout using session.clientSecret + returnUrl
 // Browser calls to /pay/{client_secret} are CORS-allowed for that return_url origin.
 
 // Change payment method: setup + customer (no hand-rolled card list).
