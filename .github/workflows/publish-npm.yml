@@ -1,0 +1,75 @@
+name: Publish npm
+
+# Publishes dist + LICENSE + README only.
+# Strips devDependencies and scripts before publish.
+# Requires repo secret NPM_TOKEN (granular token with publish rights on @yovopayments).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Strip internal package.json fields for the public tarball
+        run: |
+          set -euo pipefail
+          npm pkg delete devDependencies
+          npm pkg delete scripts
+          npm pkg get name version description homepage license main module types exports files publishConfig type engines repository
+
+      - name: Verify pack contents (dist only)
+        run: |
+          set -euo pipefail
+          tgz="$(npm pack --dry-run 2>&1)"
+          echo "$tgz"
+          echo "$tgz" | grep -q 'dist/'
+          if echo "$tgz" | grep -E 'src/|test/|examples/|vitest'; then
+            echo "::error::Pack must not include src, test, examples, or vitest"
+            exit 1
+          fi
+          npm pack --silent
+          tar -xOf ./*.tgz package/package.json > /tmp/pub-package.json
+          rm -f ./*.tgz
+          if grep -E '"devDependencies"|"scripts"' /tmp/pub-package.json; then
+            echo "::error::Published package.json still contains internal fields"
+            cat /tmp/pub-package.json
+            exit 1
+          fi
+          echo "Published package.json preview:"
+          cat /tmp/pub-package.json
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "::error::NPM_TOKEN secret is missing. Add a granular token with publish access to @yovopayments."
+            exit 1
+          fi
+          npm publish --access public --ignore-scripts

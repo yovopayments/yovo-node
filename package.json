@@ -1,7 +1,8 @@
 {
-  "name": "@yovo/node",
+  "name": "@yovopayments/node",
   "version": "0.1.0",
   "description": "Node.js library for the Yovo Payments API",
+  "homepage": "https://docs.yovo.de",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -19,6 +20,10 @@
     "LICENSE",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
     "test": "vitest run",
@@ -37,7 +42,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/yovo/yovo-node.git"
+    "url": "git+https://github.com/yovopayments/yovo-node.git"
   },
   "keywords": [
     "yovo",
