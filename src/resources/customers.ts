@@ -23,4 +23,20 @@ export class CustomersResource extends APIResource {
   list(params?: Record<string, unknown>): Promise<Record<string, unknown>> {
     return this.request("GET", "/v1/customers", { params });
   }
+
+  delete(
+    id: string,
+    options?: RequestOptions,
+  ): Promise<Record<string, unknown>> {
+    return this.request("DELETE", `/v1/customers/${id}`, {
+      ...this.requestOpts(options),
+    });
+  }
+
+  del(
+    id: string,
+    options?: RequestOptions,
+  ): Promise<Record<string, unknown>> {
+    return this.delete(id, options);
+  }
 }

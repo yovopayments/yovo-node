@@ -24,6 +24,17 @@ export class SubscriptionsResource extends APIResource {
     return this.request("PATCH", `/v1/subscriptions/${id}`, { body: params });
   }
 
+  preview(
+    id: string,
+    params?: Record<string, unknown>,
+    options?: RequestOptions,
+  ): Promise<Record<string, unknown>> {
+    return this.request("POST", `/v1/subscriptions/${id}/preview`, {
+      body: params ?? {},
+      ...this.requestOpts(options),
+    });
+  }
+
   cancel(
     id: string,
     params?: Record<string, unknown>,
