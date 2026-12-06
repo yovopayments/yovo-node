@@ -67,7 +67,7 @@ Request params use **camelCase**; they are converted to snake_case on the wire. 
 
 ## Resources
 
-`checkout.sessions`, `customers`, `products`, `subscriptions`, `payments`, `invoices`, `paymentMethods`, `refunds`, `billingPortal.sessions`, `webhookEndpoints`, `promotionCodes`, `webhooks.constructEvent`
+`checkout.sessions`, `customers` (`create`, `retrieve`, `update`, `list`, `delete`/`del`), `products`, `subscriptions` (`create`, `retrieve`, `list`, `update`, `preview`, `cancel`, `pause`, `resume`), `payments`, `invoices`, `paymentMethods`, `refunds`, `billingPortal.sessions`, `webhookEndpoints`, `promotionCodes`, `webhooks.constructEvent`
 
 ## License
 
